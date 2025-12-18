@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع مميز</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+            font-size: 28px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .message {
+            font-size: 24px;
+            margin: 20px 0;
+            min-height: 40px;
+            font-weight: bold;
+        }
+        
+        .success-message {
+            color: #4ade80;
+        }
+        
+        .trick-message {
+            color: #f87171;
+        }
+        
+        .input-container {
+            margin: 25px 0;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        button {
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .reset-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 14px;
+            background: linear-gradient(to right, #3b82f6, #1d4ed8);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .reset-btn {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>مرحباً بك في الموقع المميز</h1>
+        <div id="initialView">
+            <p>اضغط على الزر أدناه للبدء</p>
+            <button id="startBtn">ادخل</button>
+        </div>
+        
+        <div id="passwordView" class="hidden">
+            <p>الرجاء إدخال الرقم السري:</p>
+            <div class="input-container">
+                <input type="password" id="passwordInput" placeholder="أدخل الرقم السري هنا">
+            </div>
+            <button id="submitBtn">تحقق</button>
+            <div id="message" class="message"></div>
+        </div>
+        
+        <div id="finalView" class="hidden">
+            <h2>مرحباً بك!</h2>
+            <p id="finalMessage" class="message"></p>
+            <button id="restartBtn" class="reset-btn">إعادة المحاولة</button>
+        </div>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const startBtn = document.getElementById('startBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const passwordInput = document.getElementById('passwordInput');
+        const messageDiv = document.getElementById('message');
+        const finalMessage = document.getElementById('finalMessage');
+        
+        // العناصر الرئيسية
+        const initialView = document.getElementById('initialView');
+        const passwordView = document.getElementById('passwordView');
+        const finalView = document.getElementById('finalView');
+        
+        // كلمات المرور
+        const firstPassword = "676488";
+        const secondPassword = "98765";
+        
+        let currentPassword = firstPassword;
+        let isFirstAttempt = true;
+        
+        // عند النقر على زر "ادخل"
+        startBtn.addEventListener('click', function() {
+            initialView.classList.add('hidden');
+            passwordView.classList.remove('hidden');
+            passwordInput.value = '';
+            messageDiv.textContent = '';
+            passwordInput.focus();
+        });
+        
+        // عند النقر على زر "تحقق"
+        submitBtn.addEventListener('click', checkPassword);
+        
+        // السماح بالتحقق عند الضغط على Enter
+        passwordInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        });
+        
+        // عند النقر على زر "إعادة المحاولة"
+        restartBtn.addEventListener('click', function() {
+            finalView.classList.add('hidden');
+            passwordView.classList.remove('hidden');
+            passwordInput.value = '';
+            messageDiv.textContent = '';
+            currentPassword = secondPassword;
+            isFirstAttempt = false;
+            passwordInput.focus();
+        });
+        
+        // دالة التحقق من كلمة المرور
+        function checkPassword() {
+            const enteredPassword = passwordInput.value.trim();
+            
+            if (enteredPassword === currentPassword) {
+                if (isFirstAttempt) {
+                    // كلمة المرور الأولى - الخدعة
+                    passwordView.classList.add('hidden');
+                    finalView.classList.remove('hidden');
+                    finalMessage.textContent = "لقد خدعتك";
+                    finalMessage.className = "message trick-message";
+                } else {
+                    // كلمة المرور الثانية - النجاح
+                    passwordView.classList.add('hidden');
+                    finalView.classList.remove('hidden');
+                    finalMessage.textContent = "كيره مروان النوب";
+                    finalMessage.className = "message success-message";
+                }
+            } else {
+                // كلمة مرور خاطئة
+                messageDiv.textContent = "الرقم السري غير صحيح، حاول مرة أخرى";
+                messageDiv.className = "message trick-message";
+                passwordInput.value = '';
+                passwordInput.focus();
+                
+                // تأثير اهتزاز عند الخطأ
+                passwordInput.style.animation = 'none';
+                setTimeout(() => {
+                    passwordInput.style.animation = 'shake 0.5s';
+                }, 10);
+            }
+        }
+        
+        // إضافة تأثير اهتزاز CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% {transform: translateX(0);}
+                10%, 30%, 50%, 70%, 90% {transform: translateX(-5px);}
+                20%, 40%, 60%, 80% {transform: translateX(5px);}
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // تركيز على حقل الإدخال عند تحميل الصفحة
+        window.addEventListener('load', function() {
+            startBtn.focus();
+        });
+    </script>
+</body>
+</html>
